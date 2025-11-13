@@ -88,6 +88,18 @@ async function run() {
         res.status(500).send({ message: "Server error" });
       }
     });
+    app.put("/movie/:id", async (req, res) => {
+      const { id } = req.params;
+      const movie = req.body;
+      console.log(movie);
+      console.log(id);
+      // const ObjectId = new ObjectId(id);
+      const filter = { _id: new ObjectId(id) };
+      const updateDoc = { $set: movie };
+      const result = await movieCollection.updateOne(filter, updateDoc);
+      res.send({ success: true, result });
+    });
+
     // Top 5 highest rated movies
     app.get("/top-rated", async (req, res) => {
       try {
@@ -257,13 +269,9 @@ async function run() {
       res.send(result);
     });
 
-    // delete movie from watchlist
     app.delete("/watchlist/:id", async (req, res) => {
       const id = req.params.id;
-      if (!id || id.length !== 24) {
-        return res.status(400).send({ message: "invalid id" });
-      }
-      const query = { _id: new ObjectId(id) };
+      const query = { _id: id };
       const result = await watchCollection.deleteOne(query);
       res.send(result);
     });
